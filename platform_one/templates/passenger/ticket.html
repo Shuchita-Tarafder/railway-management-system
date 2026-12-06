@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Ticket{% endblock %}
+{% block content %}
+<header class="topbar"><div><span class="label">Booking PO-{{ '%06d' % t.booking_id }}</span><h1>Your ticket</h1></div>
+  <a class="btn ghost" href="{{ url_for('passenger.bookings') }}">All tickets</a></header>
+{% include "passenger/_ticket.html" %}
+<section class="section" style="margin-top:32px"><h2>Payment</h2>
+  <div class="panel" style="margin-top:14px"><dl class="sum">
+    <dt class="muted">Fare per seat</dt><dd class="num">BDT {{ t.per_seat|money }}</dd>
+    <dt class="muted">Seats</dt><dd class="num">{{ t.seat_count }}</dd>
+    <dt><b>Total {{ 'paid' if t.booking_status == 'CONFIRMED' else 'charged' }} (BDT)</b></dt><dd class="num total">{{ t.total_fare|money }}</dd>
+    <dt class="muted">Method</dt><dd>{{ t.payment_method or 'N/A' }}</dd>
+    <dt class="muted">Booked on</dt><dd class="num">{{ t.booking_date|dmyhm }}</dd>
+    <dt class="muted">Status</dt><dd>{{ t.booking_status.title() }}</dd>
+  </dl></div></section>
+{% endblock %}

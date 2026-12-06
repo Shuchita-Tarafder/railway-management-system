@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ schedule.train_name }}{% endblock %}
+{% block content %}
+<header class="topbar"><div><span class="label">{{ schedule.train_number }} &middot; {{ schedule.direction.title() }}</span><h1>{{ schedule.train_name }}</h1></div>
+  <a class="btn ghost" href="{{ url_for('passenger.trains') }}">All trains</a></header>
+<div class="panel"><div class="tablewrap"><table style="min-width:0">
+  <thead><tr><th>#</th><th>Station</th><th>Arrives</th><th>Departs</th></tr></thead>
+  <tbody>{% for s in stops %}<tr><td class="num">{{ s.stop_order }}</td><td><b>{{ s.station_name }}</b><span class="sub">{{ s.city }}</span></td><td class="num">{{ s.arrival_time|hhmm }}</td><td class="num">{{ s.departure_time|hhmm }}</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

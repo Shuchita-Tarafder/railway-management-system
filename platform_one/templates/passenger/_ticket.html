@@ -1,0 +1,21 @@
+<div class="ticket" style="{{ 'opacity:.6' if t.booking_status == 'CANCELLED' }}">
+  <div class="body">
+    <span class="label">{{ t.train_name }} &middot; {{ t.train_number }}</span>
+    <div class="route-line"><span class="city">{{ t.source }}</span><span class="arrow">&rarr;</span><span class="city">{{ t.destination }}</span></div>
+    <dl>
+      <div><dt>Date</dt><dd class="num">{{ t.journey_date|dmy }}</dd></div>
+      <div><dt>Departs</dt><dd class="num">{{ t.departure_time|hhmm }}</dd></div>
+      <div><dt>Arrives</dt><dd class="num">{{ t.arrival_time|hhmm }}</dd></div>
+      <div><dt>Seats</dt><dd class="num">{{ t.seats or '–' }}</dd></div>
+      <div><dt>Passenger</dt><dd>{{ t.passenger_name }}</dd></div>
+    </dl>
+  </div>
+  <div class="stub">
+    <span class="id">PO-{{ '%06d' % t.booking_id }}</span>
+    <span class="fare">{{ t.total_fare|money0 }}</span>
+    <span class="small muted">BDT &middot; {{ 'Cancelled' if t.booking_status == 'CANCELLED' else 'Paid' }}</span>
+    <div class="bars-code" aria-hidden="true"></div>
+    {% if request.endpoint != 'passenger.ticket' %}<a class="btn sm ghost" href="{{ url_for('passenger.ticket', booking_id=t.booking_id) }}">Open ticket</a>{% endif %}
+    {% if t.can_cancel and request.endpoint != 'passenger.cancel' %}<a class="btn sm ghost" href="{{ url_for('passenger.cancel', booking_id=t.booking_id) }}">Cancel ticket</a>{% endif %}
+  </div>
+</div>

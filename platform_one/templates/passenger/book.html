@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Choose seats{% endblock %}
+{% block content %}
+<header class="topbar"><div><span class="label">{{ schedule.train_name }} &middot; {{ schedule.train_number }}</span><h1>Choose your seats</h1></div>
+  <p class="stamp">{{ source.station_name }} {{ source.departure_time|hhmm }} &rarr; {{ destination.station_name }} {{ destination.arrival_time|hhmm }}<br>{{ journey|dmy }}</p></header>
+<form method="post" action="{{ url_for('passenger.pay', schedule_id=schedule.schedule_id) }}" class="split">
+  {{ csrf() }}
+  <input type="hidden" name="source" value="{{ src_id }}"><input type="hidden" name="destination" value="{{ dst_id }}"><input type="hidden" name="date" value="{{ journey.isoformat() }}">
+  <div class="panel">
+    <p class="legend" style="margin-bottom:20px"><span><i></i>Free</span><span><i class="s"></i>Selected</span><span><i class="t"></i>Taken</span></p>
+    {% for c in coaches %}
+    <div class="coachblock">
+      <div class="coachhead"><b>Coach {{ c.coach_name }}</b><span class="small muted">{{ c.free }} of {{ c.seats|length }} free</span></div>
+      <div class="seatgrid">{% for s in c.seats %}
+        <label class="seat"><input type="checkbox" name="seat" value="{{ s.seat_id }}" data-label="{{ c.coach_name }}-{{ s.number }}" {{ 'disabled' if s.taken }}><span>{{ s.number }}</span></label>{% endfor %}</div>
+    </div>{% endfor %}
+  </div>
+  <div class="panel form-stack" style="position:sticky;top:96px">
+    <h3>Booking summary</h3>
+    <dl class="sum">
+      <dt class="muted">Train</dt><dd><b>{{ schedule.train_name }}</b></dd>
+      <dt class="muted">From</dt><dd>{{ source.station_name }}</dd>
+      <dt class="muted">To</dt><dd>{{ destination.station_name }}</dd>
+      <dt class="muted">Date</dt><dd class="num">{{ journey|dmy }}</dd>
+      <dt class="muted">Fare per seat</dt><dd class="num">BDT {{ per_seat|money }}</dd>
+      <dt class="muted">Seats</dt><dd class="num" id="picked">None yet</dd>
+      <dt><b>Total</b></dt><dd class="num total" id="total">BDT 0.00</dd>
+    </dl>
+    <p class="hint">Your seat is held only for the stops you travel, so it can be sold again after you get off.</p>
+    <button class="btn block" type="submit" id="go">Continue to payment</button>
+  </div>
+</form>
+<script>
+(function(){
+  var fare={{ per_seat|float }}, boxes=[].slice.call(document.querySelectorAll('input[name=seat]')),
+      out=document.getElementById('picked'), total=document.getElementById('total');
+  function sync(){
+    var on=boxes.filter(function(b){return b.checked});
+    out.textContent = on.length ? on.map(function(b){return b.dataset.label}).join(', ') : 'None yet';
+    total.textContent = 'BDT ' + (fare*on.length).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  }
+  boxes.forEach(function(b){ b.addEventListener('change',sync); });
+})();
+</script>
+{% endblock %}

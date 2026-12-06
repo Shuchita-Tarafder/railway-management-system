@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Account{% endblock %}
+{% block content %}
+<header class="topbar"><div><span class="label">Passenger</span><h1>Your account</h1></div></header>
+<div class="grid g2">
+  <div class="panel"><h3>Details</h3>
+    <dl class="sum" style="margin-top:14px">
+      <dt class="muted">Name</dt><dd>{{ me.full_name }}</dd>
+      <dt class="muted">Email</dt><dd>{{ me.email }}</dd>
+      <dt class="muted">Phone</dt><dd class="num">{{ me.phone }}</dd>
+    </dl></div>
+  <form class="panel form-stack" method="post">
+    <h3>Change password</h3>{{ csrf() }}
+    <div class="field"><label for="o">Current password</label><input id="o" name="old_password" type="password" autocomplete="current-password" required></div>
+    <div class="field"><label for="n">New password</label><input id="n" name="new_password" type="password" minlength="8" autocomplete="new-password" required></div>
+    <div class="field"><label for="c">Confirm new password</label><input id="c" name="confirm" type="password" autocomplete="new-password" required></div>
+    <button class="btn" type="submit">Update password</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block body %}
+<div class="shell"><main class="main narrow" style="padding-top:12vh">
+  <div class="errcode">{{ code }}</div>
+  <h1 style="font-size:34px;margin:8px 0 10px">{{ title }}</h1>
+  <p class="muted" style="margin-bottom:24px">{{ message }}</p>
+  <a class="btn" href="{{ url_for('auth.index') }}">Back to Platform One</a>
+</main></div>
+{% endblock %}

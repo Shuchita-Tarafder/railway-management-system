@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Users{% endblock %}
+{% block content %}
+<header class="topbar"><div><span class="label">Administrator</span><h1>Registered passengers</h1></div></header>
+<div class="panel"><div class="tablewrap"><table><thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Email</th><th>Registered</th><th>Bookings</th></tr></thead><tbody>
+{% for p in people %}<tr><td class="num">{{ p.user_id }}</td><td><b>{{ p.full_name }}</b></td><td class="num">{{ p.phone }}</td><td class="small">{{ p.email }}</td><td class="num">{{ p.created_at|dmy }}</td><td class="num">{{ p.bookings }}</td></tr>
+{% else %}<tr><td colspan="6" class="empty">No registered passengers yet.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

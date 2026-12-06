@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}New schedule{% endblock %}
+{% block content %}
+<header class="topbar"><div><span class="label">{{ direction.title() }} direction</span><h1>New schedule for {{ train.train_name }}</h1></div></header>
+<form class="panel form-stack" method="post">{{ csrf() }}<input type="hidden" name="train_id" value="{{ train.train_id }}"><input type="hidden" name="direction" value="{{ direction }}">
+  <div class="form-grid"><div class="field"><label for="sn">Schedule name</label><input id="sn" name="schedule_name" placeholder="Morning Express" required></div><div class="field"><label for="tn">Train number</label><input id="tn" name="train_number" required></div></div>
+  <div class="times"><span class="h">Station</span><span class="h">Arrival</span><span class="h">Departure</span>
+  {% for s in stops %}<span class="n">{{ loop.index }}. {{ s.station_name }}</span>
+    {% if loop.first %}<span class="muted">&ndash;</span>{% else %}<input type="time" name="arr{{ loop.index0 }}" required aria-label="Arrival at {{ s.station_name }}">{% endif %}
+    {% if loop.last %}<span class="muted">&ndash;</span>{% else %}<input type="time" name="dep{{ loop.index0 }}" required aria-label="Departure from {{ s.station_name }}">{% endif %}{% endfor %}</div>
+  <button class="btn" type="submit">Create schedule</button>
+  <p class="hint">After creating it you will set the fare of each segment. Passengers cannot book a schedule until every segment has a fare.</p></form>
+{% endblock %}

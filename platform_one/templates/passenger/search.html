@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Trains{% endblock %}
+{% block content %}
+<header class="topbar"><div><span class="label">{{ journey|dmy }}</span><h1>{{ source.station_name }} &rarr; {{ destination.station_name }}</h1></div>
+  <a class="btn ghost" href="{{ url_for('passenger.home', source=source.station_id, destination=destination.station_id, date=journey.isoformat()) }}">Change search</a></header>
+<div class="panel">
+  {% if results %}
+  <div class="tablewrap"><table>
+    <thead><tr><th>Train</th><th>Departs</th><th>Arrives</th><th>Seats left</th><th>Fare per seat</th><th></th></tr></thead>
+    <tbody>{% for r in results %}
+      <tr><td><b>{{ r.train_name }}</b><span class="sub num">{{ r.train_number }} &middot; {{ r.schedule_name }}</span></td>
+        <td class="num">{{ r.departure_time|hhmm }}</td><td class="num">{{ r.arrival_time|hhmm }}</td>
+        <td><div class="seats"><div class="meter {{ 'full' if r.free==0 else 'low' if r.free*5 < r.total }}"><i style="width:{{ ((r.total-r.free)*100//r.total) if r.total else 100 }}%"></i></div><span class="num">{{ r.free }}</span></div></td>
+        <td class="num">{% if r.fare > 0 %}BDT {{ r.fare|money }}{% else %}<span class="pill warn mini">Not priced yet</span>{% endif %}</td>
+        <td>{% if r.free and r.fare > 0 %}<a class="btn sm" href="{{ url_for('passenger.book', schedule_id=r.schedule_id, source=source.station_id, destination=destination.station_id, date=journey.isoformat()) }}">Select seats</a>{% elif not r.free %}<span class="pill bad">Sold out</span>{% endif %}</td></tr>
+    {% endfor %}</tbody></table></div>
+  {% else %}<div class="empty"><b>No direct train found</b>No active train runs from {{ source.station_name }} to {{ destination.station_name }}. Try another pair of stations.</div>{% endif %}
+</div>
+{% endblock %}

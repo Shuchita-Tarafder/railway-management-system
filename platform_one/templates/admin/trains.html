@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Trains{% endblock %}
+{% block content %}
+<header class="topbar"><div><span class="label">Administrator</span><h1>Trains</h1></div></header>
+<div class="split"><div class="panel"><div class="tablewrap"><table><thead><tr><th>ID</th><th>Train</th><th>Numbers</th><th>Coaches</th><th>Seats</th><th>Stops</th><th></th></tr></thead><tbody>
+  {% for t in trains %}<tr><td class="num">{{ t.train_id }}</td><td><b>{{ t.train_name }}</b></td><td class="num">{{ t.numbers or '–' }}</td><td class="num">{{ t.coach_count }}</td><td class="num">{{ t.total_seats }}</td><td class="num">{{ t.stop_count }}</td>
+    <td class="actions nowrap"><a class="btn sm ghost" href="{{ url_for('admin.train', train_id=t.train_id) }}">Manage</a>
+      <form class="inline" method="post" action="{{ url_for('admin.delete_train', train_id=t.train_id) }}" onsubmit="return confirm('Delete {{ t.train_name|e }}?')">{{ csrf() }}<button class="btn sm ghost" type="submit">Delete</button></form></td></tr>{% endfor %}</tbody></table></div></div>
+<form class="panel form-stack" method="post"><h3>Add a train</h3>{{ csrf() }}
+  <div class="field"><label for="n">Train name</label><input id="n" name="train_name" required></div>
+  <div class="form-grid"><div class="field"><label for="cn">First coach</label><input id="cn" name="coach_name" maxlength="10" placeholder="KA" required></div>
+    <div class="field"><label for="cs">Its seats</label><input id="cs" name="total_seats" type="number" min="1" max="200" value="40" required></div></div>
+  <button class="btn" type="submit">Create train</button>
+  <p class="hint">A train needs at least one coach. Add more coaches and the route on the next page, then create schedules. A train that has coaches or schedules cannot be deleted.</p></form></div>
+{% endblock %}

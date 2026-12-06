@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ train.train_name }}{% endblock %}
+{% block content %}
+<header class="topbar"><div><span class="label">Train #{{ train.train_id }}</span><h1>{{ train.train_name }}</h1></div><a class="btn ghost" href="{{ url_for('admin.trains') }}">All trains</a></header>
+<div class="grid g2 section">
+  <section class="panel"><h3>Coaches &middot; {{ coaches|sum(attribute='created_seats') }} seats</h3>
+    <div class="tablewrap" style="margin-top:12px"><table style="min-width:0"><thead><tr><th>Coach</th><th>Seats</th></tr></thead><tbody>
+      {% for c in coaches %}<tr><td><b>{{ c.coach_name }}</b></td><td class="num">{{ c.created_seats }}</td></tr>{% else %}<tr><td colspan="2" class="empty">No coaches yet.</td></tr>{% endfor %}</tbody></table></div>
+    <form class="form-stack" method="post" action="{{ url_for('admin.add_coach', train_id=train.train_id) }}" style="margin-top:18px">{{ csrf() }}
+      <div class="form-grid"><div class="field"><label for="cn">Coach name</label><input id="cn" name="coach_name" maxlength="10" placeholder="GHA" required></div>
+        <div class="field"><label for="cs">Seats</label><input id="cs" name="total_seats" type="number" min="1" max="200" value="40" required></div></div>
+      <button class="btn" type="submit">Add coach and seats</button></form></section>
+  <section class="panel"><h3>Route</h3>
+    {% if route %}<ol style="margin:12px 0 0;padding-left:26px">{% for r in route %}<li style="padding:3px 0"><b>{{ r.station_name }}</b> <span class="muted small">{{ r.city }}</span></li>{% endfor %}</ol>
+    {% else %}<p class="muted" style="margin-top:12px">No stops yet.</p>{% endif %}
+    <form class="form-stack" method="post" action="{{ url_for('admin.add_stop', train_id=train.train_id) }}" style="margin-top:18px">{{ csrf() }}
+      <div class="form-grid"><div class="field"><label for="st">Station</label><select id="st" name="station_id">{% for s in stations %}<option value="{{ s.station_id }}">{{ s.station_name }}</option>{% endfor %}</select></div>
+        <div class="field"><label for="so">Stop order</label><input id="so" name="stop_order" type="number" min="1" value="{{ route|length + 1 }}"></div></div>
+      <button class="btn" type="submit">Add stop</button></form></section>
+</div>
+<section class="section"><h2>Schedules</h2>
+  <div class="panel" style="margin-top:16px">
+    {% if schedules %}<div class="tablewrap"><table><thead><tr><th>Schedule</th><th>Number</th><th>Route</th><th>State</th><th></th></tr></thead><tbody>
+    {% for s in schedules %}<tr><td><b>{{ s.schedule_name }}</b><span class="sub">{{ s.direction.title() }}</span></td><td class="num">{{ s.train_number }}</td><td>{{ s.origin }} &rarr; {{ s.terminus }}</td>
+      <td><span class="pill {{ 'good' if s.is_active else 'warn' }}">{{ 'Active' if s.is_active else 'Inactive' }}</span></td><td><a class="btn sm ghost" href="{{ url_for('admin.schedule', schedule_id=s.schedule_id) }}">Details</a></td></tr>{% endfor %}</tbody></table></div>
+    {% else %}<div class="empty"><b>No schedules yet</b>Add at least two stops to the route, then create one.</div>{% endif %}</div></section>
+<a class="btn" href="{{ url_for('admin.new_schedule', train_id=train.train_id, direction='FORWARD') }}">New schedule (forward)</a>
+<a class="btn ghost" href="{{ url_for('admin.new_schedule', train_id=train.train_id, direction='RETURN') }}">New schedule (return)</a>
+{% endblock %}

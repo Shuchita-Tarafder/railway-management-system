@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Book a train{% endblock %}
+{% block content %}
+<header class="topbar"><div><span class="label">Passenger</span><h1>Where to, {{ me.full_name.split()[0] }}?</h1></div>
+  <p class="stamp">Bookable {{ first|dmy }}<br>to {{ last|dmy }}</p></header>
+<section class="section">
+  <form class="panel" action="{{ url_for('passenger.search') }}" method="get">
+    <div class="form-grid">
+      <div class="field"><label for="source">From</label>
+        <select id="source" name="source" required><option value="">Choose station</option>
+        {% for s in stations %}<option value="{{ s.station_id }}" {{ 'selected' if form.get('source')==s.station_id|string }}>{{ s.station_name }}</option>{% endfor %}</select></div>
+      <div class="field"><label for="destination">To</label>
+        <select id="destination" name="destination" required><option value="">Choose station</option>
+        {% for s in stations %}<option value="{{ s.station_id }}" {{ 'selected' if form.get('destination')==s.station_id|string }}>{{ s.station_name }}</option>{% endfor %}</select></div>
+      <div class="field"><label for="date">Date</label>
+        <input id="date" name="date" type="date" min="{{ first.isoformat() }}" max="{{ last.isoformat() }}" value="{{ form.get('date') or first.isoformat() }}" required></div>
+      <button class="btn" type="submit">Find trains</button>
+    </div>
+    <p class="hint" style="margin-top:12px">Booking opens tomorrow and closes 10 days ahead.</p>
+  </form>
+</section>
+<section class="panel"><h3>Your next journeys</h3>
+  {% if upcoming %}
+    <ul class="feed" style="margin-top:14px">
+    {% for b in upcoming %}<li><div><b>{{ b.source }} &rarr; {{ b.destination }}</b><span class="small muted">{{ b.train_name }} &middot; {{ b.journey_date|dmy }} &middot; {{ b.seats }} &middot; BDT {{ b.total_fare|money }}</span></div>
+      <a class="btn sm ghost" href="{{ url_for('passenger.ticket', booking_id=b.booking_id) }}">Ticket</a></li>{% endfor %}
+    </ul>
+  {% else %}<div class="empty"><b>No upcoming journeys</b>Search above to book your first seat.</div>{% endif %}
+</section>
+{% endblock %}

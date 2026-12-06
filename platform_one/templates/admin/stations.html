@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Stations{% endblock %}
+{% block content %}
+<header class="topbar"><div><span class="label">Administrator</span><h1>Stations</h1></div></header>
+<div class="split"><div class="panel"><div class="tablewrap"><table style="min-width:0"><thead><tr><th>ID</th><th>Station</th><th>City</th><th></th></tr></thead><tbody>
+  {% for s in stations %}<tr><td class="num">{{ s.station_id }}</td><td><b>{{ s.station_name }}</b></td><td>{{ s.city }}</td>
+    <td><form class="inline" method="post" action="{{ url_for('admin.delete_station', station_id=s.station_id) }}" onsubmit="return confirm('Delete {{ s.station_name|e }}?')">{{ csrf() }}<button class="btn sm ghost" type="submit">Delete</button></form></td></tr>{% endfor %}</tbody></table></div></div>
+<form class="panel form-stack" method="post"><h3>Add a station</h3>{{ csrf() }}
+  <div class="field"><label for="n">Station name</label><input id="n" name="station_name" required></div>
+  <div class="field"><label for="c">City</label><input id="c" name="city" required></div>
+  <button class="btn" type="submit">Add station</button>
+  <p class="hint">A station that is on any train's route cannot be deleted.</p></form></div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Schedules{% endblock %}
+{% block content %}
+<header class="topbar"><div><span class="label">Administrator</span><h1>Schedules</h1></div>
+<form class="actions" action="{{ url_for('admin.new_schedule') }}" method="get"><select name="train_id" style="width:auto" aria-label="Train">{% for t in trains %}<option value="{{ t.train_id }}">{{ t.train_name }}</option>{% endfor %}</select><select name="direction" style="width:auto" aria-label="Direction"><option>FORWARD</option><option>RETURN</option></select><button class="btn" type="submit">New schedule</button></form></header>
+<div class="panel"><div class="tablewrap"><table><thead><tr><th>ID</th><th>Train</th><th>Number</th><th>Route</th><th>Departs</th><th>Fares</th><th>State</th><th></th></tr></thead><tbody>
+{% for s in schedules %}<tr><td class="num">{{ s.schedule_id }}</td><td><b>{{ s.train_name }}</b><span class="sub">{{ s.schedule_name }}</span></td><td class="num">{{ s.train_number }}</td><td>{{ s.origin }} &rarr; {{ s.terminus }}</td><td class="num">{{ s.first_departure|hhmm }}</td>
+  <td>{% if s.unpriced %}<span class="pill warn mini">{{ s.unpriced }} unpriced</span>{% else %}<span class="pill good mini">Priced</span>{% endif %}</td>
+  <td><span class="pill {{ 'good' if s.is_active else 'warn' }}">{{ 'Active' if s.is_active else 'Inactive' }}</span></td>
+  <td class="actions nowrap"><a class="btn sm ghost" href="{{ url_for('admin.schedule', schedule_id=s.schedule_id) }}">Details</a>
+    <form class="inline" method="post" action="{{ url_for('admin.toggle_schedule', schedule_id=s.schedule_id) }}">{{ csrf() }}<button class="btn sm ghost" type="submit">{{ 'Deactivate' if s.is_active else 'Activate' }}</button></form></td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Payment{% endblock %}
+{% block content %}
+<header class="topbar"><div><span class="label">{{ schedule.train_name }} &middot; {{ schedule.train_number }}</span><h1>Pay for your seats</h1></div>
+  <p class="stamp">Step 2 of 2<br>Review and pay</p></header>
+<form class="split" method="post" action="{{ url_for('passenger.confirm', schedule_id=schedule.schedule_id) }}">
+  {{ csrf() }}
+  <input type="hidden" name="source" value="{{ src_id }}"><input type="hidden" name="destination" value="{{ dst_id }}"><input type="hidden" name="date" value="{{ journey.isoformat() }}">
+  {% for sid in q.seat_ids %}<input type="hidden" name="seat" value="{{ sid }}">{% endfor %}
+  <div class="grid">
+    <div class="panel form-stack"><h3>Choose a payment method</h3>
+      <div class="choices cols">
+        {% for m in methods %}<label class="choice"><input type="radio" name="method" value="{{ m }}" {{ 'checked' if loop.first }} required><span class="box"><b>{{ m }}</b><span>Mobile wallet</span></span></label>{% endfor %}
+      </div>
+      <div class="field"><label for="amount">Payment amount (BDT)</label>
+        <input id="amount" name="amount" inputmode="decimal" value="{{ amount or ('%.2f' % q.total) }}" required>
+        <span class="hint">The amount must match the total exactly: BDT {{ q.total|money }}.</span></div>
+    </div>
+    <div class="panel"><h3>How payment works</h3>
+      <ol class="steps" style="margin-top:16px">
+        <li><b>Choose bKash or Nagad</b><span>Pick the wallet you are paying with.</span></li>
+        <li><b>Enter the exact amount</b><span>The bill is the sum of the fares of every segment you travel, times the number of seats.</span></li>
+        <li><b>Get your ticket</b><span>Your seats are confirmed as soon as the payment is accepted, and the ticket shows what you paid.</span></li>
+      </ol>
+      <p class="hint" style="margin-top:16px">Payment is simulated. No money is taken, and cancelling a ticket does not refund automatically.</p></div>
+  </div>
+  <div class="panel form-stack" style="position:sticky;top:96px">
+    <h3>Order summary</h3>
+    <dl class="sum">
+      <dt class="muted">Train</dt><dd><b>{{ schedule.train_name }}</b></dd>
+      <dt class="muted">Route</dt><dd>{{ source.station_name }} &rarr; {{ destination.station_name }}</dd>
+      <dt class="muted">Date</dt><dd class="num">{{ journey|dmy }}</dd>
+      <dt class="muted">Seats</dt><dd class="num">{{ labels }}</dd>
+      <dt class="muted">Fare per seat</dt><dd class="num">{{ q.per_seat|money }}</dd>
+      <dt class="muted">Number of seats</dt><dd class="num">{{ q.seat_ids|length }}</dd>
+      <dt><b>Total (BDT)</b></dt><dd class="num total">{{ q.total|money }}</dd>
+    </dl>
+    <button class="btn block" type="submit">Pay BDT {{ q.total|money }}</button>
+    <a class="btn block ghost" href="{{ url_for('passenger.book', schedule_id=schedule.schedule_id, source=src_id, destination=dst_id, date=journey.isoformat()) }}">Change seats</a>
+  </div>
+</form>
+{% endblock %}

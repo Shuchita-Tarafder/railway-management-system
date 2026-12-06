@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Platform One{% endblock %} | Platform One</title>
+<link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/logo.svg') }}">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+{% from "_macros.html" import csrf, flashes with context %}
+{% block body %}
+{% set ep = request.endpoint or '' %}
+<div class="shell">
+  <header class="side">
+    <a class="brand" href="{{ url_for('auth.index') }}">
+      <span class="mark" aria-hidden="true"></span>
+      <span><b>Platform One</b><span>{{ 'Administration' if admin else 'Railway management' }}</span></span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      {% if admin %}
+        <a class="{{ 'on' if ep == 'admin.overview' }}" href="{{ url_for('admin.overview') }}">Overview</a>
+        <a class="{{ 'on' if ep in ('admin.trains','admin.train') }}" href="{{ url_for('admin.trains') }}">Trains</a>
+        <a class="{{ 'on' if ep in ('admin.schedules','admin.schedule','admin.new_schedule') }}" href="{{ url_for('admin.schedules') }}">Schedules</a>
+        <a class="{{ 'on' if ep == 'admin.fares' }}" href="{{ url_for('admin.fares') }}">Fares</a>
+        <a class="{{ 'on' if ep == 'admin.stations' }}" href="{{ url_for('admin.stations') }}">Stations</a>
+        <a class="{{ 'on' if ep == 'admin.user_list' }}" href="{{ url_for('admin.user_list') }}">Users</a>
+      {% else %}
+        <a class="{{ 'on' if ep in ('passenger.home','passenger.search','passenger.book','passenger.pay','passenger.confirm') }}" href="{{ url_for('passenger.home') }}">Book</a>
+        <a class="{{ 'on' if ep in ('passenger.bookings','passenger.ticket','passenger.cancel') }}" href="{{ url_for('passenger.bookings') }}">My tickets</a>
+        <a class="{{ 'on' if ep in ('passenger.trains','passenger.train') }}" href="{{ url_for('passenger.trains') }}">Trains</a>
+        <a class="{{ 'on' if ep == 'passenger.stations' }}" href="{{ url_for('passenger.stations') }}">Stations</a>
+      {% endif %}
+    </nav>
+    <div class="who">
+      <b>{{ (admin or me).full_name }}</b>
+      {% if me %}<a class="acct" href="{{ url_for('auth.account') }}">Account</a>{% endif %}
+      <form method="post" action="{{ url_for('auth.logout') }}">{{ csrf() }}<button type="submit">Log out</button></form>
+    </div>
+  </header>
+  <main class="main">
+    {{ flashes() }}
+    {% block content %}{% endblock %}
+    <p class="foot">Platform One &middot; {{ 'Administrator' if admin else 'Passenger' }}</p>
+  </main>
+</div>
+{% endblock %}
+</body>
+</html>

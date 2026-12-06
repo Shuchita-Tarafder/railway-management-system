@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+<header class="topbar"><div><span class="label">Administrator</span><h1>Network overview</h1></div><p class="stamp">{{ today|dmy }}</p></header>
+<div class="kpis section">
+  <div class="kpi"><span class="label">Confirmed bookings</span><span class="v">{{ t.confirmed }}</span><span class="d">{{ t.cancelled }} cancelled</span></div>
+  <div class="kpi"><span class="label">Collected (BDT)</span><span class="v">{{ t.collected|money0 }}</span><span class="d">from confirmed bookings</span></div>
+  <div class="kpi"><span class="label">Active schedules</span><span class="v">{{ t.active_schedules }}</span><span class="d">of {{ t.schedules }} on {{ t.trains }} trains</span></div>
+  <div class="kpi"><span class="label">Passengers</span><span class="v">{{ t.passengers }}</span><span class="d">{{ t.stations }} stations</span></div>
+</div>
+<div class="grid g2">
+  <section class="panel"><h3>Seats booked by train</h3>
+    {% set top = (by_train|map(attribute='seats')|map('int')|max) if by_train else 0 %}
+    <div style="display:grid;gap:14px;margin-top:16px">{% for r in by_train %}<div>
+      <div class="stat-row small"><b>{{ r.train_name }}</b><span class="muted num">{{ r.seats|int }} seat{{ '' if r.seats|int == 1 else 's' }} &middot; BDT {{ r.collected|money0 }}</span></div>
+      <div class="meter" style="margin-top:6px"><i style="width:{{ (r.seats|int*100//top) if top else 0 }}%"></i></div></div>{% endfor %}</div></section>
+  <section class="panel"><h3>Needs attention</h3>
+    {% if unpriced %}<ul class="feed" style="margin-top:14px">{% for s in unpriced %}<li class="warn"><b>{{ s.train_name }} &middot; {{ s.train_number }}</b><span class="when">{{ s.unpriced }} unpriced segment{{ '' if s.unpriced == 1 else 's' }}</span><p>Passengers cannot book this schedule until every segment has a fare.</p></li>{% endfor %}</ul>
+    <a class="btn sm" href="{{ url_for('admin.fares') }}" style="margin-top:12px">Set fares</a>
+    {% else %}<div class="empty"><b>All schedules are priced</b>Every segment has a fare.</div>{% endif %}</section>
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Cancel ticket{% endblock %}
+{% block content %}
+<header class="topbar"><div><span class="label">Booking PO-{{ '%06d' % t.booking_id }}</span><h1>Cancel this ticket?</h1></div></header>
+{% include "passenger/_ticket.html" %}
+<section class="section" style="margin-top:32px"><div class="split">
+  <div class="panel"><h3>What happens</h3>
+    <p class="muted" style="margin-top:12px">Your seats ({{ t.seats }}) are released straight away and other passengers can book them.</p>
+    <p class="hint" style="margin-top:12px">Payment is simulated, so automatic refund processing is not implemented. You paid BDT {{ t.total_fare|money }} via {{ t.payment_method or 'N/A' }}.</p></div>
+  <form class="panel form-stack" method="post" action="{{ url_for('passenger.cancel', booking_id=t.booking_id) }}"><h3>Are you sure?</h3>{{ csrf() }}
+    <p class="muted">This cannot be undone.</p>
+    <button class="btn danger block" type="submit">Yes, cancel ticket</button>
+    <a class="btn ghost block" href="{{ url_for('passenger.ticket', booking_id=t.booking_id) }}">Keep my ticket</a></form>
+</div></section>
+{% endblock %}
